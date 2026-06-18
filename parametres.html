@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.P.Q.R - Machina (Paramètres & Édits)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark-mode');
+        }
+    </script>
+
+    <style>
+        /* === VARIABLES & COULEURS === */
+        :root { --imperial-red: #8B0000; --roman-gold: #D4AF37; --text-dark: #2C2825; --obsidian: #12100E; }
+
+        /* === PACK BEAUTÉ IMPÉRIALE === */
+        ::selection { background: var(--imperial-red); color: var(--roman-gold); }
+        ::-webkit-scrollbar { width: 14px; }
+        ::-webkit-scrollbar-track { background: #1C1916; border-left: 2px solid var(--roman-gold); }
+        ::-webkit-scrollbar-thumb { background: var(--imperial-red); border: 2px solid var(--roman-gold); border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--roman-gold); border-color: var(--imperial-red); }
+
+        /* === MODE SOMBRE IMPÉRIAL === */
+        html.dark-mode body { background-color: var(--obsidian) !important; background-image: url('images/stardust.png') !important; color: #E5E0D8 !important; }
+        html.dark-mode header, html.dark-mode .settings-box, html.dark-mode .legal-card { background: #1C1916 !important; border-color: #3A3530 !important; color: #E5E0D8 !important; }
+        html.dark-mode .logo-spqr, html.dark-mode .section-title, html.dark-mode .settings-title, html.dark-mode .legal-card h3 { color: var(--roman-gold) !important; }
+        html.dark-mode .legal-card h4 { color: var(--imperial-red); }
+        html.dark-mode nav a { color: #D1C7B7 !important; } html.dark-mode nav a:hover, html.dark-mode nav a.active { color: var(--roman-gold) !important; }
+        html.dark-mode footer { background-color: #0A0908 !important; border-color: var(--roman-gold) !important; }
+        html.dark-mode .column { background: linear-gradient(90deg, #1f1c18 0%, #2a2622 20%, #181512 50%, #2a2622 80%, #110f0d 100%) !important; border-color: #3A3530 !important; }
+        html.dark-mode .logo-slogan { color: #A8A095 !important; }
+
+        /* === STRUCTURE DE BASE === */
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Lora', serif; background-color: #F9F6F0; background-image: url('images/white-marble.png'); color: var(--text-dark); margin: 0; padding: 0 6vw; overflow-x: hidden; transition: background 0.5s, color 0.5s; }
+        
+        /* === COLONNES === */
+        .column { position: fixed; top: 0; bottom: 0; width: 6vw; z-index: 9999; background: linear-gradient(90deg, #d4cfc5 0%, #f4f1ea 20%, #e6e0d4 50%, #f4f1ea 80%, #b8b1a4 100%); box-shadow: inset 10px 0 15px rgba(0,0,0,0.1), inset -10px 0 15px rgba(0,0,0,0.1), 0 0 30px rgba(0,0,0,0.6); pointer-events: none; }
+        .column.left { left: 0; border-right: 2px solid #a39b8e; } .column.right { right: 0; border-left: 2px solid #a39b8e; }
+        .column::after { content: ''; position: absolute; top: 0; bottom: 0; left: 10px; right: 10px; background: repeating-linear-gradient(90deg, transparent, transparent 15px, rgba(0,0,0,0.06) 15px, rgba(0,0,0,0.06) 20px); }
+        .column-cap-top, .column-cap-bottom { position: absolute; left: -10px; right: -10px; height: 50px; background: linear-gradient(90deg, #c7bead, #f4f1ea, #c7bead); border: 2px solid #a39b8e; z-index: 10000; box-shadow: 0 5px 10px rgba(0,0,0,0.3); }
+        .column-cap-top { top: 0; border-bottom-width: 6px; } .column-cap-bottom { bottom: 0; border-top-width: 6px; }
+
+        /* === BARRE DE PROGRESSION & BOUTON RETOUR === */
+        .progress-container { width: 100%; height: 6px; position: fixed; top: 0; left: 0; z-index: 10001; }
+        .progress-bar { height: 6px; background: var(--roman-gold); width: 0%; border-radius: 0 3px 3px 0; box-shadow: 0 0 10px var(--roman-gold); }
+        .back-to-top { position: fixed; bottom: 50px; right: 8vw; background: var(--imperial-red); color: var(--roman-gold); width: 60px; height: 60px; border-radius: 50%; font-size: 28px; cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,0.5); opacity: 0; visibility: hidden; transition: all 0.3s; z-index: 1000; border: 2px solid var(--roman-gold); font-family: 'Cinzel', serif; display: flex; align-items: center; justify-content: center; }
+        .back-to-top.show { opacity: 1; visibility: visible; } .back-to-top:hover { background: var(--roman-gold); color: var(--imperial-red); transform: translateY(-8px); }
+
+        /* === EN-TÊTE === */
+        header { background-color: rgba(255,255,255,0.95); padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 20px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; backdrop-filter: blur(10px); border-bottom: 3px solid var(--roman-gold); }
+        .logo-container { text-decoration: none; display: flex; flex-direction: column; }
+        .logo-spqr { font-family: 'Cinzel', serif; font-size: 48px; font-weight: 900; color: var(--imperial-red); line-height: 1; text-shadow: 1px 1px 0px var(--roman-gold); }
+        .logo-slogan { font-family: 'Cinzel', serif; font-size: 12px; font-weight: 700; color: var(--text-dark); text-transform: uppercase; letter-spacing: 3px; margin-top: 5px; text-align: center;}
+        nav { display: flex; align-items: center; gap: 30px; font-family: 'Cinzel', serif; }
+        nav a { font-weight: 700; color: var(--text-dark); text-decoration: none; font-size: 16px; text-transform: uppercase; transition: color 0.3s; letter-spacing: 1px; }
+        nav a:hover, nav a.active { color: var(--imperial-red); }
+
+        /* BOUTON LÉGION ANIMÉ */
+        .btn-adherer { background-color: var(--imperial-red); color: var(--roman-gold); padding: 12px 25px; border-radius: 4px; font-weight: 900; border: 2px solid var(--roman-gold); transition: all 0.3s; position: relative; overflow: hidden; z-index: 1; }
+        .btn-adherer::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(212,175,55,0.5) 10%, transparent 50%); opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: -1; }
+        .btn-adherer:hover { color: white; border-color: white; box-shadow: 0 0 25px rgba(212,175,55,0.6); }
+        .btn-adherer:hover::after { opacity: 1; animation: pulse-fire 1.5s infinite alternate ease-in-out; }
+        @keyframes pulse-fire { 0% { transform: scale(0.8); opacity: 0.5; } 100% { transform: scale(1.4); opacity: 1; } }
+
+        /* === HÉROS === */
+        .hero { background: linear-gradient(to bottom, rgba(139,0,0,0.8), rgba(20,15,10,0.9)), url('images/hero-parametres.jpg') center/cover fixed; color: white; padding: 200px 40px; text-align: center; border-bottom: 5px solid var(--roman-gold); }
+        .hero h1 { font-family: 'Cinzel', serif; margin: 0 0 25px 0; font-size: 70px; font-weight: 900; text-transform: uppercase; letter-spacing: 5px; text-shadow: 0 10px 30px rgba(0,0,0,0.8); }
+
+        /* === CONTENU === */
+        .container { max-width: 1100px; margin: 60px auto; padding: 0 20px; }
+        .section-title { font-family: 'Cinzel', serif; color: var(--imperial-red); font-size: 46px; font-weight: 900; text-align: center; margin-bottom: 60px; text-transform: uppercase; }
+        .section-title::before, .section-title::after { content: ' 🌿 '; color: var(--roman-gold); font-size: 35px; vertical-align: middle; }
+
+        .settings-box { background: white; padding: 60px; border-radius: 4px; box-shadow: 0 15px 50px rgba(0,0,0,0.08); text-align: center; border-top: 8px solid var(--imperial-red); border: 1px solid #e5e5e5; margin-bottom: 80px; }
+        .settings-title { font-family: 'Cinzel', serif; font-size: 36px; font-weight: 900; margin-bottom: 25px; }
+        .btn-toggle { background-color: var(--imperial-red); color: var(--roman-gold); border: 2px solid var(--roman-gold); padding: 20px 50px; font-family: 'Cinzel', serif; font-weight: 900; font-size: 20px; cursor: pointer; transition: all 0.3s; text-transform: uppercase; margin-top: 20px; }
+        .btn-toggle:hover { background-color: var(--roman-gold); color: var(--imperial-red); transform: translateY(-5px); box-shadow: 0 10px 30px rgba(212,175,55,0.4); }
+
+        .legal-card { background: white; border-radius: 4px; padding: 60px; box-shadow: 0 15px 40px rgba(0,0,0,0.05); border-left: 8px solid var(--roman-gold); margin-bottom: 50px; border-top: 1px solid #e5e5e5; border-right: 1px solid #e5e5e5; border-bottom: 1px solid #e5e5e5; }
+        .legal-card h3 { font-family: 'Cinzel', serif; color: var(--imperial-red); font-size: 32px; font-weight: 900; margin-bottom: 25px; }
+        .legal-card p, .legal-card ul { font-size: 19px; line-height: 1.9; text-align: justify; margin-bottom: 20px; }
+
+        /* === FOOTER === */
+        footer { background-color: #1A1816; color: white; text-align: center; padding: 80px 20px; border-top: 5px solid var(--imperial-red); margin-top: 100px; position: relative; z-index: 10;}
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); max-width: 1300px; margin: 0 auto; text-align: left; gap: 50px; }
+        .footer-col h4 { font-family: 'Cinzel', serif; color: var(--roman-gold); font-size: 22px; text-transform: uppercase; border-bottom: 1px solid #3A3530; padding-bottom: 10px; }
+        .footer-col a, .footer-col p { color: #A8A095; text-decoration: none; display: block; margin-bottom: 10px; transition: color 0.3s; font-size: 16px; line-height: 1.8;}
+        .footer-col a:hover { color: var(--roman-gold); }
+
+        /* === ANIMATION : ÉCLAIR DIVIN POUR LE MODE NUIT === */
+        #lightning-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(255,255,255,0); z-index: 99999; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+        #lightning-overlay svg { width: 250px; height: 80%; fill: #ffffff; opacity: 0; filter: drop-shadow(0 0 20px #ffffff) drop-shadow(0 0 40px var(--roman-gold)); }
+        
+        @keyframes lightning-flash {
+            0% { background: rgba(255,255,255,0); }
+            12% { background: rgba(255,255,255,1); }
+            18% { background: rgba(255,255,255,0.2); }
+            25% { background: rgba(255,255,255,1); }
+            35% { background: rgba(255,255,255,0.4); }
+            100% { background: rgba(255,255,255,0); }
+        }
+        @keyframes bolt-strike {
+            0% { opacity: 0; transform: scaleY(0.2) translateY(-100%); }
+            12% { opacity: 1; transform: scaleY(1) translateY(0); }
+            18% { opacity: 0.3; }
+            25% { opacity: 1; }
+            45% { opacity: 1; transform: scaleY(1) translateY(0); }
+            100% { opacity: 0; transform: scaleY(0.8) translateY(20px); }
+        }
+        #lightning-overlay.active { animation: lightning-flash 0.6s ease-out forwards; }
+        #lightning-overlay.active svg { animation: bolt-strike 0.6s ease-out forwards; }
+
+        /* SCROLL REVEAL */
+        .reveal { opacity: 0; transform: translateY(50px); transition: all 0.8s ease-out; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+    <!-- L'ÉCLAIR DIVIN (CACHÉ) -->
+    <div id="lightning-overlay">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+            <polygon points="55,0 25,50 45,50 35,100 75,45 50,45"/>
+        </svg>
+    </div>
+
+    <!-- COLONNES -->
+    <div class="column left"><div class="column-cap-top"></div><div class="column-cap-bottom"></div></div>
+    <div class="column right"><div class="column-cap-top"></div><div class="column-cap-bottom"></div></div>
+    <div class="progress-container"><div class="progress-bar" id="myBar"></div></div>
+
+    <!-- EN-TÊTE -->
+    <header>
+        <a href="index.html" class="logo-container">
+            <div class="logo-spqr">S.P.Q.R</div>
+            <div class="logo-slogan">Le Sénat et le Peuple de Rome</div>
+        </a>
+        <nav>
+            <a href="index.html">Le Forum</a>
+            <a href="histoire.html">Les Annales</a>
+            <a href="droits.html">Lex Romana</a>
+            <a href="parametres.html" class="active">Machina</a>
+            <a href="legion.html" class="btn-adherer">Rejoindre la Légion</a>
+        </nav>
+    </header>
+
+    <div class="hero">
+        <h1>Machina & Édits</h1>
+        <p>Ajustez les machineries du temple de la connaissance et consultez la déclaration solennelle du Sénat.</p>
+    </div>
+
+    <div class="container" id="contenu">
+        <h2 class="section-title reveal">Les Machineries du Temple</h2>
+        
+        <div class="settings-box reveal">
+            <h3 class="settings-title">Nuit sur la Ville Éternelle</h3>
+            <p style="font-size:20px; line-height:1.8;">Les torches éclairent faiblement les archives. Pour protéger vos yeux lors de la lecture nocturne des édits impériaux, vous pouvez invoquer les ombres. En activant cette machinerie, votre parchemin numérique sera plongé dans les ténèbres apaisantes de l'obsidienne. Ce choix sera gravé de manière cryptographique dans la mémoire de votre appareil.</p>
+            <button class="btn-toggle" onclick="basculerModeSombre()">Invoquer la Colère de Jupiter ⚡</button>
+        </div>
+
+        <h2 class="section-title reveal" style="margin-top: 100px;">Édits Impériaux (RGPD & Mentions Légales)</h2>
+
+        <div class="legal-card reveal">
+            <h3>I. Les Magistrats Éditeurs</h3>
+            <p>Ce portail est publié sous l'autorité souveraine du Sénat et du Peuple de Rome (S.P.Q.R). L'administration de cette machina numérique relève des Édiles. Les papyrus numériques constituant ce site sont physiquement hébergés dans les coffres souterrains du Tabularium. Ils sont sous la garde de la Garde Prétorienne numérique.</p>
+        </div>
+
+        <div class="legal-card reveal">
+            <h3>II. Protection des Citoyens</h3>
+            <p>Même le pouvoir impérial ne saurait s'affranchir de la Loi. Conformément à l'Édit Européen de Protection des Données (RGPD), le Sénat s'engage à protéger la vie privée des citoyens. Vous disposez d'un droit absolu (Habeas Corpus numérique) d'accéder à vos parchemins, ou de demander leur effacement total par le feu (Droit à l'oubli).</p>
+        </div>
+
+        <div class="legal-card reveal">
+            <h3>III. La Traque des Espions (Cookies)</h3>
+            <p>Les routes romaines sont longues et périlleuses. De nombreux marchands ont pris l'habitude de dissimuler des espions ("Cookies" de traçage) pour étudier les comportements. Ce forum impérial n'utilise <strong>aucun cookie d'espionnage comportemental</strong>. Le seul sortilège technique utilisé a pour but de retenir votre choix d'éclairage (le Mode Nuit).</p>
+        </div>
+    </div>
+
+    <!-- BOUTON RETOUR HAUT -->
+    <button class="back-to-top" id="btnTop" onclick="scrollToTop()">↑</button>
+
+    <!-- PIED DE PAGE -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col"><h4>Héritage Romain</h4><p>La Loi est le bouclier de la civilisation.</p></div>
+            <div class="footer-col">
+                <h4>Navigation Impériale</h4>
+                <a href="index.html">Le Forum</a>
+                <a href="histoire.html">Les Annales</a>
+                <a href="droits.html">Lex Romana</a>
+                <a href="parametres.html">Machina</a>
+            </div>
+            <div class="footer-col"><h4>Saisir le Sénat</h4><p>Les Édiles reçoivent les doléances sur la colline du Palatin.</p></div>
+        </div>
+    </footer>
+
+    <script>
+        // ANIMATION ÉCLAIR ET MODE NUIT
+        function basculerModeSombre() {
+            const overlay = document.getElementById('lightning-overlay');
+            if (!overlay) return;
+            
+            overlay.classList.add('active');
+            
+            setTimeout(() => {
+                document.documentElement.classList.toggle('dark-mode');
+                if (document.documentElement.classList.contains('dark-mode')) {
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    localStorage.setItem('theme', 'light');
+                }
+            }, 150);
+            
+            setTimeout(() => { overlay.classList.remove('active'); }, 600);
+        }
+
+        // BARRE DE LECTURE ET BOUTON RETOUR
+        window.onscroll = function() {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById("myBar").style.width = (winScroll / height) * 100 + "%";
+            let btnTop = document.getElementById("btnTop");
+            if (winScroll > 500) btnTop.classList.add("show"); else btnTop.classList.remove("show");
+        };
+
+        function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+        // APPARITION AU DEFILEMENT (REVEAL)
+        document.addEventListener('DOMContentLoaded', () => {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(e => { 
+                    if (e.isIntersecting) { 
+                        e.target.classList.add('visible'); 
+                        observer.unobserve(e.target); 
+                    } 
+                }); 
+            }, { rootMargin: "0px 0px -50px 0px", threshold: 0.1 });
+            
+            document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+            
+            // Sécurité anti-bug
+            setTimeout(() => { document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible')); }, 1000);
+        });
+    </script>
+</body>
+</html>

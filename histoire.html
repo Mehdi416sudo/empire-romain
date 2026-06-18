@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>S.P.Q.R - Les Annales (Histoire de Rome)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <script>if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark-mode');</script>
+    <style>
+        /* === VARIABLES & COULEURS === */
+        :root { 
+            --imperial-red: #8B0000; 
+            --roman-gold: #D4AF37; 
+            --text-dark: #2C2825; 
+            --obsidian: #12100E; 
+            --bronze: #CD7F32; 
+        }
+        
+        /* === MODE SOMBRE IMPÉRIAL === */
+        html.dark-mode body { background-color: var(--obsidian) !important; background-image: url('images/stardust.png') !important; color: #E5E0D8 !important; }
+        html.dark-mode header, html.dark-mode .timeline-card, html.dark-mode .bio-card, html.dark-mode .intro-text { background: #1C1916 !important; border-color: #3A3530 !important; color: #E5E0D8 !important; }
+        html.dark-mode .logo-spqr, html.dark-mode .section-title, html.dark-mode .timeline-title, html.dark-mode .bio-name { color: var(--roman-gold) !important; }
+        html.dark-mode .logo-slogan { color: #A8A095 !important; }
+        html.dark-mode nav a { color: #D1C7B7 !important; } 
+        html.dark-mode nav a:hover, html.dark-mode nav a.active { color: var(--roman-gold) !important; }
+        html.dark-mode footer, html.dark-mode .parallax-separator { background-color: #0A0908 !important; border-color: var(--roman-gold) !important; }
+        html.dark-mode .column { background: linear-gradient(90deg, #1f1c18 0%, #2a2622 20%, #181512 50%, #2a2622 80%, #110f0d 100%) !important; border-color: #3A3530 !important; }
+        html.dark-mode .quote-box { background-color: rgba(212,175,55,0.05) !important; border-left-color: var(--roman-gold) !important; color: #D1C7B7 !important; }
+
+        /* === STRUCTURE DE BASE === */
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Lora', serif; background-color: #F9F6F0; background-image: url('images/white-marble.png'); color: var(--text-dark); margin: 0; padding: 0 6vw; overflow-x: hidden; transition: background 0.5s, color 0.5s; }
+        
+        /* === COLONNES ROMAINES FIXES === */
+        .column { position: fixed; top: 0; bottom: 0; width: 6vw; z-index: 9999; background: linear-gradient(90deg, #d4cfc5 0%, #f4f1ea 20%, #e6e0d4 50%, #f4f1ea 80%, #b8b1a4 100%); box-shadow: inset 10px 0 15px rgba(0,0,0,0.1), inset -10px 0 15px rgba(0,0,0,0.1), 0 0 30px rgba(0,0,0,0.6); pointer-events: none; }
+        .column.left { left: 0; border-right: 2px solid #a39b8e; } 
+        .column.right { right: 0; border-left: 2px solid #a39b8e; }
+        .column::after { content: ''; position: absolute; top: 0; bottom: 0; left: 10px; right: 10px; background: repeating-linear-gradient(90deg, transparent, transparent 15px, rgba(0,0,0,0.06) 15px, rgba(0,0,0,0.06) 20px); }
+        .column-cap-top, .column-cap-bottom { position: absolute; left: -10px; right: -10px; height: 50px; background: linear-gradient(90deg, #c7bead, #f4f1ea, #c7bead); border: 2px solid #a39b8e; z-index: 10000; box-shadow: 0 5px 10px rgba(0,0,0,0.3); }
+        .column-cap-top { top: 0; border-bottom-width: 6px; } 
+        .column-cap-bottom { bottom: 0; border-top-width: 6px; }
+
+        /* === BARRE DE PROGRESSION & BOUTON RETOUR === */
+        .progress-container { width: 100%; height: 6px; position: fixed; top: 0; left: 0; z-index: 10001; }
+        .progress-bar { height: 6px; background: var(--roman-gold); width: 0%; border-radius: 0 3px 3px 0; box-shadow: 0 0 15px var(--roman-gold); }
+        .back-to-top { position: fixed; bottom: 50px; right: 8vw; background: var(--imperial-red); color: var(--roman-gold); width: 60px; height: 60px; border-radius: 50%; font-size: 28px; cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,0.5); opacity: 0; visibility: hidden; transition: all 0.3s; z-index: 1000; border: 2px solid var(--roman-gold); font-family: 'Cinzel', serif; display: flex; align-items: center; justify-content: center; }
+        .back-to-top.show { opacity: 1; visibility: visible; } 
+        .back-to-top:hover { background: var(--roman-gold); color: var(--imperial-red); transform: translateY(-8px); }
+
+        /* === ANIMATION : LE COUP DE GLAIVE === */
+        #slash-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 99998; overflow: hidden; display: none; }
+        #slash-overlay.active { display: block; animation: epic-shake 0.9s cubic-bezier(.36,.07,.19,.97) both; }
+        .slash-line { position: absolute; top: 0; left: 0; width: 150vw; height: 20px; background: #ffffff; box-shadow: 0 0 50px #ffffff, 0 0 150px var(--imperial-red), 0 0 200px var(--roman-gold); transform-origin: left center; transform: rotate(25deg) translateX(-100%); border-radius: 50%; }
+        #slash-overlay.active .slash-line { animation: epic-slash 0.8s ease-out forwards; }
+        @keyframes epic-slash { 0% { transform: rotate(25deg) translateX(-100%); opacity: 1; height: 10px;} 30% { transform: rotate(25deg) translateX(-10%); opacity: 1; height: 80px;} 100% { transform: rotate(25deg) translateX(150%); opacity: 0; height: 10px;} }
+        @keyframes epic-shake { 0% { transform: translate(0, 0); filter: brightness(1) invert(0); } 10% { transform: translate(-60px, 60px) rotate(-4deg); filter: brightness(2) invert(0.2); background: rgba(255,0,0,0.1); } 20% { transform: translate(60px, -60px) rotate(4deg); filter: brightness(1.5); } 30% { transform: translate(-30px, 30px) rotate(-2deg); } 40% { transform: translate(30px, -30px) rotate(2deg); } 50% { transform: translate(-15px, 15px) rotate(0deg); background: transparent; } 100% { transform: translate(0, 0); filter: brightness(1) invert(0); } }
+
+        /* === EN-TÊTE & TYPOGRAPHIE DU LOGO === */
+        header { background-color: rgba(255,255,255,0.95); padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 20px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; backdrop-filter: blur(10px); border-bottom: 3px solid var(--roman-gold); }
+        .logo-container { text-decoration: none; display: flex; flex-direction: column; }
+        .logo-spqr { font-family: 'Cinzel', serif; font-size: 48px; font-weight: 900; color: var(--imperial-red); line-height: 1; text-shadow: 1px 1px 0px var(--roman-gold); text-decoration: none; }
+        .logo-slogan { font-family: 'Cinzel', serif; font-size: 12px; font-weight: 700; color: var(--text-dark); text-transform: uppercase; letter-spacing: 3px; margin-top: 5px; text-align: center; text-decoration: none; }
+        
+        nav { display: flex; align-items: center; gap: 30px; font-family: 'Cinzel', serif; }
+        nav a { font-weight: 700; color: var(--text-dark); text-decoration: none; font-size: 16px; text-transform: uppercase; transition: color 0.3s; letter-spacing: 1px; }
+        nav a:hover, nav a.active { color: var(--imperial-red); }
+
+        .btn-adherer { background-color: var(--imperial-red); color: var(--roman-gold); padding: 12px 25px; border-radius: 4px; font-weight: 900; border: 2px solid var(--roman-gold); transition: all 0.3s; position: relative; overflow: hidden; z-index: 1; }
+        .btn-adherer::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(212,175,55,0.6) 10%, transparent 50%); opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: -1; }
+        .btn-adherer:hover { color: white; border-color: white; box-shadow: 0 0 30px rgba(212,175,55,0.8); transform: scale(1.05); }
+        .btn-adherer:hover::after { opacity: 1; animation: pulse-fire 1.2s infinite alternate ease-in-out; }
+        @keyframes pulse-fire { 0% { transform: scale(0.8); opacity: 0.5; } 100% { transform: scale(1.4); opacity: 1; } }
+
+        /* === HERO SECTION AVEC LES CENDRES === */
+        .hero { position: relative; overflow: hidden; background: linear-gradient(to bottom, rgba(139,0,0,0.85), rgba(20,15,10,0.95)), url('images/hero-histoire.jpg') center/cover fixed; color: white; padding: 250px 40px; text-align: center; border-bottom: 5px solid var(--roman-gold); }
+        .hero h1 { font-family: 'Cinzel', serif; margin: 0 0 25px 0; font-size: 80px; font-weight: 900; text-transform: uppercase; letter-spacing: 5px; text-shadow: 0 10px 30px rgba(0,0,0,0.8); position: relative; z-index: 5; }
+        .hero p { font-size: 26px; max-width: 1000px; margin: 0 auto; line-height: 1.8; text-shadow: 0 5px 15px rgba(0,0,0,0.8); position: relative; z-index: 5; }
+        
+        .ember { position: absolute; bottom: -20px; width: 5px; height: 5px; background: #ffcc00; border-radius: 50%; box-shadow: 0 0 10px #ff6600, 0 0 20px #ff0000; animation: float-up linear infinite; opacity: 0; z-index: 2; pointer-events: none; }
+        @keyframes float-up { 0% { transform: translateY(0) translateX(0) scale(1); opacity: 1; } 50% { transform: translateY(-300px) translateX(20px) scale(1.5); opacity: 0.8; } 100% { transform: translateY(-600px) translateX(-20px) scale(0); opacity: 0; } }
+
+        /* === RECHERCHE === */
+        .search-container { text-align: center; margin: -45px auto 60px auto; position: relative; z-index: 10; }
+        .search-box { display: inline-flex; background: white; padding: 10px; border-radius: 4px; box-shadow: 0 15px 40px rgba(0,0,0,0.3); width: 100%; max-width: 800px; border: 2px solid var(--roman-gold); }
+        .search-box input { border: none; background: transparent; padding: 20px 30px; font-size: 20px; outline: none; width: 100%; font-family: 'Lora', serif; font-style: italic; color: var(--text-dark); }
+        .search-box button { background: var(--imperial-red); color: var(--roman-gold); border: 2px solid var(--roman-gold); padding: 0 45px; font-family: 'Cinzel', serif; font-weight: 900; font-size: 18px; cursor: pointer; text-transform: uppercase; letter-spacing: 2px; transition: all 0.3s; }
+        .search-box button:hover { background: var(--roman-gold); color: white; }
+
+        /* === CONTENU PRINCIPAL === */
+        .container { max-width: 1400px; margin: 80px auto; padding: 0 20px; }
+        .section-title { font-family: 'Cinzel', serif; color: var(--imperial-red); font-size: 50px; font-weight: 900; text-align: center; margin-bottom: 80px; text-transform: uppercase; letter-spacing: 2px; }
+        .section-title::before, .section-title::after { content: ' 🌿 '; color: var(--roman-gold); font-size: 40px; vertical-align: middle; }
+        
+        .intro-text { font-size: 22px; line-height: 2; text-align: justify; margin-bottom: 100px; padding: 60px; background: white; border: 1px solid #e5e5e5; border-top: 8px solid var(--imperial-red); box-shadow: 0 15px 40px rgba(0,0,0,0.08); }
+
+        /* === CHRONOLOGIE === */
+        .timeline { position: relative; border-left: 6px solid var(--roman-gold); margin-left: 50px; padding-left: 80px; }
+        .timeline-card { background: white; padding: 60px; border-radius: 4px; box-shadow: 0 15px 50px rgba(0,0,0,0.08); margin-bottom: 120px; position: relative; transition: all 0.5s ease; border: 1px solid #e5e5e5; border-bottom: 8px solid var(--imperial-red); }
+        .timeline-card:hover { transform: translateX(15px); box-shadow: 0 25px 60px rgba(139,0,0,0.15); border-bottom-color: var(--roman-gold); }
+        
+        .timeline-card::before { 
+            content: '♦'; position: absolute; left: -113px; top: 60px; width: 50px; height: 50px; 
+            background-color: var(--imperial-red); border: 6px solid var(--roman-gold); border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center; color: var(--roman-gold); 
+            font-size: 24px; box-shadow: 0 0 20px rgba(0,0,0,0.5); 
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55); 
+        }
+        .timeline-card:hover::before { 
+            background-color: var(--roman-gold); color: white; 
+            transform: scale(1.3) rotate(360deg); box-shadow: 0 0 40px var(--roman-gold); 
+        }
+        
+        .timeline-date { font-family: 'Cinzel', serif; color: var(--imperial-red); font-size: 45px; font-weight: 900; margin-bottom: 20px; display: block; letter-spacing: 2px; transition: color 0.3s; }
+        .timeline-card:hover .timeline-date { color: var(--roman-gold); }
+
+        .timeline-title { font-family: 'Cinzel', serif; font-size: 38px; font-weight: 900; margin: 0 0 30px 0; line-height: 1.3; }
+        .timeline-text { line-height: 2; margin: 0 0 25px 0; font-size: 20px; text-align: justify; }
+        
+        .img-container { width: 100%; height: 450px; overflow: hidden; margin-top: 30px; border: 4px solid var(--roman-gold); box-shadow: 0 15px 30px rgba(0,0,0,0.2); border-radius: 4px; }
+        .timeline-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s ease, filter 0.8s ease; }
+        .timeline-card:hover .timeline-img { transform: scale(1.08); filter: contrast(1.1) saturate(1.1); }
+
+        /* PARALLAX ET CITATION */
+        .quote-box { background: #faf8f5; border-left: 8px solid var(--imperial-red); padding: 50px 60px; margin: 50px 0; font-size: 28px; line-height: 1.7; font-style: italic; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid #e5e5e5; }
+        .quote-box::before { content: '"'; position: absolute; top: 10px; left: 20px; font-size: 100px; color: rgba(139,0,0,0.1); font-family: 'Cinzel', serif; line-height: 1; }
+        .quote-author { display: block; text-align: right; font-family: 'Cinzel', serif; font-size: 18px; font-weight: 900; margin-top: 25px; color: var(--roman-gold); font-style: normal; text-transform: uppercase; letter-spacing: 2px; }
+
+        .parallax-separator { height: 450px; background: url('images/senat.jpg') center/cover fixed; margin: 100px 0; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 50px rgba(0,0,0,0.8); border-top: 5px solid var(--roman-gold); border-bottom: 5px solid var(--roman-gold); }
+        .parallax-text { background: rgba(139,0,0,0.9); padding: 40px 80px; color: var(--roman-gold); font-family: 'Cinzel', serif; font-size: 40px; font-weight: 900; border: 2px solid var(--roman-gold); text-transform: uppercase; letter-spacing: 5px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
+
+        /* BIOS EMPEREURS */
+        .bio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 50px; margin-bottom: 100px; }
+        .bio-card { background: white; padding: 50px; box-shadow: 0 15px 40px rgba(0,0,0,0.08); border-top: 8px solid var(--imperial-red); border: 1px solid #e5e5e5; transition: all 0.5s ease; }
+        .bio-card:hover { transform: translateY(-15px); box-shadow: 0 30px 60px rgba(139,0,0,0.15), 0 0 20px rgba(212,175,55,0.2); border-top-color: var(--roman-gold); }
+        .bio-name { font-family: 'Cinzel', serif; color: var(--imperial-red); font-size: 34px; font-weight: 900; margin: 0 0 10px 0; transition: color 0.3s; }
+        .bio-card:hover .bio-name { color: var(--roman-gold); }
+        .bio-role { font-family: 'Cinzel', serif; color: var(--bronze); font-size: 16px; font-weight: 900; text-transform: uppercase; letter-spacing: 2px; display: block; margin-bottom: 25px; }
+        .bio-text { line-height: 1.9; font-size: 19px; text-align: justify; }
+
+        footer { background-color: #1A1816; color: white; text-align: center; padding: 80px 20px; border-top: 5px solid var(--imperial-red); margin-top: 100px;}
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); max-width: 1400px; margin: 0 auto 50px auto; text-align: left; gap: 50px; }
+        .footer-col h4 { font-family: 'Cinzel', serif; color: var(--roman-gold); font-size: 24px; text-transform: uppercase; border-bottom: 1px solid #3A3530; padding-bottom: 10px; }
+        .footer-col p, .footer-col a { color: #A8A095; font-size: 16px; line-height: 1.8; text-decoration: none; display: block; margin-bottom: 12px; transition: color 0.3s; }
+        .footer-col a:hover { color: var(--roman-gold); }
+
+        /* SCROLL REVEAL CORRIGÉ ET FLUIDE */
+        .reveal { opacity: 0; transform: translateY(60px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        mark { background-color: var(--roman-gold); color: black; font-weight: bold; padding: 2px 6px; border-radius: 2px; }
+    </style>
+</head>
+<body>
+
+    <div id="slash-overlay"><div class="slash-line"></div></div>
+
+    <div class="column left"><div class="column-cap-top"></div><div class="column-cap-bottom"></div></div>
+    <div class="column right"><div class="column-cap-top"></div><div class="column-cap-bottom"></div></div>
+    
+    <div class="progress-container"><div class="progress-bar" id="myBar"></div></div>
+
+    <header>
+        <a href="index.html" class="logo-container">
+            <div class="logo-spqr">S.P.Q.R</div>
+            <div class="logo-slogan">Le Sénat et le Peuple de Rome</div>
+        </a>
+        <nav>
+            <a href="index.html">Le Forum</a>
+            <a href="histoire.html" class="active">Les Annales</a>
+            <a href="droits.html">Lex Romana</a>
+            <a href="parametres.html">Machina</a>
+            <a href="legion.html" class="btn-adherer">Rejoindre la Légion</a>
+        </nav>
+    </header>
+
+    <div class="hero" id="hero-section">
+        <h1>Les Annales de l'Empire</h1>
+        <p>De la boue du Palatin à la domination de la Méditerranée. L'Histoire, à Rome, s'écrit toujours avec le glaive, le sang des ennemis et le marbre des temples.</p>
+    </div>
+
+    <div class="search-container">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Chercher une époque (César, Hannibal, République, Chute)...">
+            <button onclick="declencherGlaiveEtChercher()">Rechercher</button>
+        </div>
+    </div>
+
+    <div class="container" id="contenu">
+        
+        <p class="intro-text reveal">L'histoire de Rome n'est pas un long fleuve tranquille. C'est un torrent tumultueux d'ambitions démesurées et de conquêtes implacables. Rome fut d'abord un petit royaume mythique et obscur luttant pour sa survie, puis une République oligarchique farouchement jalouse de ses libertés. Elle finit par s'effondrer sous le poids de ses propres richesses dans d'effroyables guerres civiles. Elle renaît enfin sous la forme d'un Empire absolu, civilisant l'Europe entière avant de s'effondrer à son tour sous les coups des barbares.</p>
+        
+        <h2 class="section-title reveal">La Grande Chronologie Impériale</h2>
+        
+        <div class="timeline">
+            
+            <div class="timeline-card reveal">
+                <span class="timeline-date">753 av. J.-C.</span>
+                <h3 class="timeline-title">La Fondation : Le Sang et la Terre</h3>
+                <p class="timeline-text">Selon la légende fixée par Virgile, Rome fut fondée par Romulus et Rémus. Abandonnés sur les rives du Tibre, ils furent sauvés et allaités par une louve. Devenus adultes, ils décident de fonder une cité. Romulus trace le sillon sacré (le <em>pomerium</em>) avec une charrue. Par pur défi, Rémus franchit le sillon d'un bond. Rendu fou de rage, Romulus le tue sur-le-champ, hurlant : <em>"Ainsi périsse quiconque franchira mes murailles"</em>.</p>
+                <div class="img-container"><img src="images/louve.jpg" alt="La Louve Capitoline" class="timeline-img"></div>
+            </div>
+
+            <div class="timeline-card reveal">
+                <span class="timeline-date">509 av. J.-C.</span>
+                <h3 class="timeline-title">L'Aube de la République</h3>
+                <p class="timeline-text">Pendant deux siècles et demi, Rome est gouvernée par des rois. La chute brutale de la monarchie est provoquée par un drame intime insoutenable : le viol de la noble romaine Lucrèce. C'est la naissance de la <strong>République</strong>. Pour qu'aucun homme ne puisse plus concentrer le pouvoir, les Romains confient l'exécutif à deux Consuls élus pour un an seulement. Dès lors, le mot "Roi" (<em>Rex</em>) devient la pire insulte politique.</p>
+            </div>
+
+            <div class="timeline-card reveal">
+                <span class="timeline-date">264 - 146 av. J.-C.</span>
+                <h3 class="timeline-title">Les Guerres Puniques</h3>
+                <p class="timeline-text">Pour dominer la Méditerranée, Rome doit affronter l'autre géant : Carthage. Lors de la Deuxième Guerre Punique, Rome frôle l'anéantissement. Le stratège <strong>Hannibal Barca</strong> traverse les Alpes avec des éléphants et écrase systématiquement les armées romaines (bataille de Cannes). Mais Rome refuse de capituler, lève de nouvelles légions, porte la guerre en Afrique et rase finalement Carthage.</p>
+                <div class="img-container"><img src="images/carthage.jpg" alt="Traversée des Alpes par Hannibal" class="timeline-img"></div>
+            </div>
+
+            <div class="timeline-card reveal">
+                <span class="timeline-date">44 av. J.-C.</span>
+                <h3 class="timeline-title">Les Ides de Mars</h3>
+                <p class="timeline-text">Jules César, patricien brillant, conquiert la Gaule. Fort de ses vétérans, il franchit le Rubicon, commettant un acte de haute trahison. Devenu le maître incontesté, il se fait nommer "Dictateur à vie". Croyant sauver la République, soixante sénateurs conjurés l'entourent en pleine séance du Sénat. Le 15 mars de l'an 44 av. J.-C., César est poignardé de 23 coups de stylet.</p>
+                <div class="img-container"><img src="images/cesar-mort.jpg" alt="Assassinat de Jules César" class="timeline-img"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="parallax-separator reveal">
+        <div class="parallax-text">Les Empereurs de Légende</div>
+    </div>
+
+    <div class="container">
+        <div class="bio-grid reveal">
+            <div class="bio-card">
+                <h3 class="bio-name">Jules César</h3>
+                <span class="bio-role">Le Dictateur Populaire</span>
+                <p class="bio-text">Général d'un génie tactique fulgurant. En réduisant le pouvoir du Sénat, il a involontairement signé son propre arrêt de mort, mais a tracé la voie inévitable vers l'Empire. Son nom deviendra le titre officiel des empereurs romains, et sera déformé au fil des siècles en "Kaiser" ou "Tsar".</p>
+            </div>
+            <div class="bio-card">
+                <h3 class="bio-name">Néron</h3>
+                <span class="bio-role">La Folie et la Démesure</span>
+                <p class="bio-text">Devenu empereur à 16 ans, son règne bascule rapidement dans la tyrannie. Il fait assassiner sa propre mère et de très nombreux sénateurs. Lors du Grand Incendie de Rome, la légende affirme qu'il chantait en jouant de la lyre. Il accusa les chrétiens, déclenchant des persécutions d'une cruauté inouïe.</p>
+            </div>
+            <div class="bio-card">
+                <h3 class="bio-name">Trajan</h3>
+                <span class="bio-role">Optimus Princeps</span>
+                <p class="bio-text">Officiellement considéré par le Sénat comme "le meilleur des empereurs". Sous son règne militaire, l'Empire connaît son extension territoriale maximale absolue, allant de l'Écosse au Golfe Persique, après avoir écrasé les puissants royaumes des Daces et des Parthes.</p>
+            </div>
+        </div>
+    </div>
+
+    <button class="back-to-top" id="btnTop" onclick="scrollToTop()">↑</button>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>Héritage de l'Antiquité</h4>
+                <p>L'Empire s'est effondré en Occident il y a quinze siècles, mais Rome vit encore dans notre langage, nos institutions, notre droit civil et notre architecture.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Navigation Impériale</h4>
+                <a href="index.html">Le Forum (Accueil)</a>
+                <a href="histoire.html">Les Annales (Histoire)</a>
+                <a href="droits.html">Lex Romana (Droit)</a>
+                <a href="parametres.html">Machina (Paramètres)</a>
+            </div>
+            <div class="footer-col">
+                <h4>Archives du Palatin</h4>
+                <p>Localisation : Bibliothèque Impériale, Rome</p>
+                <p>Statut du manuscrit : S.P.Q.R.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            creerCendres();
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => { 
+                    if (entry.isIntersecting) { 
+                        entry.target.classList.add('visible'); 
+                        observer.unobserve(entry.target); 
+                    } 
+                });
+            }, { rootMargin: "0px 0px -50px 0px", threshold: 0.1 });
+            
+            document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+            let input = document.getElementById('searchInput');
+            if (input) {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') declencherGlaiveEtChercher();
+                });
+            }
+
+            let params = new URLSearchParams(window.location.search);
+            if (params.get('search')) {
+                input.value = params.get('search');
+                setTimeout(() => { doSearch(params.get('search')); }, 200);
+            }
+        });
+
+        window.onscroll = function() {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById("myBar").style.width = (winScroll / height) * 100 + "%";
+            
+            let btnTop = document.getElementById("btnTop");
+            if (winScroll > 500) { btnTop.classList.add("show"); } else { btnTop.classList.remove("show"); }
+        };
+
+        function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+        function creerCendres() {
+            const hero = document.getElementById('hero-section');
+            if (!hero) return;
+            for (let i = 0; i < 40; i++) {
+                let ember = document.createElement('div');
+                ember.className = 'ember';
+                ember.style.left = Math.random() * 100 + 'vw';
+                ember.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                ember.style.animationDelay = (Math.random() * 5) + 's';
+                hero.appendChild(ember);
+            }
+        }
+
+        function declencherGlaiveEtChercher() {
+            let saisie = document.getElementById('searchInput').value.trim().toLowerCase();
+            if (!saisie) return;
+
+            const slash = document.getElementById('slash-overlay');
+            if (slash) {
+                slash.classList.add('active');
+                setTimeout(() => { slash.classList.remove('active'); }, 900);
+            }
+
+            setTimeout(() => { rechercherGlobale(saisie); }, 600);
+        }
+
+        function rechercherGlobale(saisie) {
+            const pages = {
+                "index": ["légion", "architecture", "sénat"],
+                "droits": ["loi", "droit", "sénat", "citoyen", "esclave", "justice", "lex", "propriété"],
+                "parametres": ["sombre", "nuit", "visibilité", "paramètre", "machina", "thème"]
+            };
+
+            for (let page in pages) {
+                if (pages[page].some(mot => saisie.includes(mot))) {
+                    window.location.href = page + ".html?search=" + encodeURIComponent(saisie);
+                    return;
+                }
+            }
+            doSearch(saisie);
+        }
+
+        function doSearch(mot) {
+            let targetDiv = document.getElementById('contenu');
+            if(!targetDiv) return;
+
+            let texteHtml = targetDiv.innerHTML.replace(/<mark>/gi, "").replace(/<\/mark>/gi, "");
+            let expr = new RegExp("(?![^<]+>)((" + mot + "))", "gi");
+
+            if (expr.test(texteHtml)) {
+                targetDiv.innerHTML = texteHtml.replace(expr, "<mark>$1</mark>");
+                let elt = document.querySelector('mark');
+                if(elt) { elt.scrollIntoView({ behavior: "smooth", block: "center" }); }
+            } else {
+                alert("Le terme '" + mot + "' est introuvable sur les Annales.");
+            }
+        }
+    </script>
+</body>
+</html>

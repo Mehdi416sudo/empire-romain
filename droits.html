@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>S.P.Q.R - Lex Romana (Droit Romain)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <script>if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark-mode');</script>
+    <style>
+        /* === VARIABLES & COULEURS === */
+        :root { 
+            --imperial-red: #8B0000; 
+            --roman-gold: #D4AF37; 
+            --text-dark: #2C2825; 
+            --obsidian: #12100E; 
+            --bronze: #CD7F32; 
+        }
+        
+        /* === MODE SOMBRE IMPÉRIAL === */
+        html.dark-mode body { background-color: var(--obsidian) !important; background-image: url('images/stardust.png') !important; color: #E5E0D8 !important; }
+        html.dark-mode header, html.dark-mode .droit-card, html.dark-mode .accordion, html.dark-mode .alert-box, html.dark-mode .acc-content { background: #1C1916 !important; border-color: #3A3530 !important; color: #E5E0D8 !important; }
+        html.dark-mode .logo-spqr, html.dark-mode .section-title, html.dark-mode .droit-card h3, html.dark-mode .acc-btn { color: var(--roman-gold) !important; }
+        html.dark-mode .logo-slogan { color: #A8A095 !important; }
+        html.dark-mode nav a { color: #D1C7B7 !important; } 
+        html.dark-mode nav a:hover, html.dark-mode nav a.active { color: var(--roman-gold) !important; }
+        html.dark-mode footer { background-color: #0A0908 !important; border-color: var(--roman-gold) !important; }
+        html.dark-mode .column { background: linear-gradient(90deg, #1f1c18 0%, #2a2622 20%, #181512 50%, #2a2622 80%, #110f0d 100%) !important; border-color: #3A3530 !important; }
+        html.dark-mode .jurisprudence-box { background-color: rgba(212,175,55,0.05) !important; border-left-color: var(--roman-gold) !important; color: #D1C7B7 !important; }
+
+        /* === STRUCTURE DE BASE === */
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Lora', serif; background-color: #F9F6F0; background-image: url('images/white-marble.png'); color: var(--text-dark); margin: 0; padding: 0 6vw; overflow-x: hidden; transition: background 0.5s, color 0.5s; }
+        
+        /* === COLONNES ROMAINES FIXES === */
+        .column { position: fixed; top: 0; bottom: 0; width: 6vw; z-index: 9999; background: linear-gradient(90deg, #d4cfc5 0%, #f4f1ea 20%, #e6e0d4 50%, #f4f1ea 80%, #b8b1a4 100%); box-shadow: inset 10px 0 15px rgba(0,0,0,0.1), inset -10px 0 15px rgba(0,0,0,0.1), 0 0 30px rgba(0,0,0,0.6); pointer-events: none; }
+        .column.left { left: 0; border-right: 2px solid #a39b8e; } 
+        .column.right { right: 0; border-left: 2px solid #a39b8e; }
+        .column::after { content: ''; position: absolute; top: 0; bottom: 0; left: 10px; right: 10px; background: repeating-linear-gradient(90deg, transparent, transparent 15px, rgba(0,0,0,0.06) 15px, rgba(0,0,0,0.06) 20px); }
+        .column-cap-top, .column-cap-bottom { position: absolute; left: -10px; right: -10px; height: 50px; background: linear-gradient(90deg, #c7bead, #f4f1ea, #c7bead); border: 2px solid #a39b8e; z-index: 10000; box-shadow: 0 5px 10px rgba(0,0,0,0.3); }
+        .column-cap-top { top: 0; border-bottom-width: 6px; } 
+        .column-cap-bottom { bottom: 0; border-top-width: 6px; }
+
+        /* === BARRE DE PROGRESSION & BOUTON RETOUR === */
+        .progress-container { width: 100%; height: 6px; position: fixed; top: 0; left: 0; z-index: 10001; }
+        .progress-bar { height: 6px; background: var(--roman-gold); width: 0%; border-radius: 0 3px 3px 0; box-shadow: 0 0 15px var(--roman-gold); }
+        .back-to-top { position: fixed; bottom: 50px; right: 8vw; background: var(--imperial-red); color: var(--roman-gold); width: 60px; height: 60px; border-radius: 50%; font-size: 28px; cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,0.5); opacity: 0; visibility: hidden; transition: all 0.3s; z-index: 1000; border: 2px solid var(--roman-gold); font-family: 'Cinzel', serif; display: flex; align-items: center; justify-content: center; }
+        .back-to-top.show { opacity: 1; visibility: visible; } 
+        .back-to-top:hover { background: var(--roman-gold); color: var(--imperial-red); transform: translateY(-8px); }
+
+        /* === ANIMATION : LE COUP DE GLAIVE === */
+        #slash-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 99998; overflow: hidden; display: none; }
+        #slash-overlay.active { display: block; animation: epic-shake 0.9s cubic-bezier(.36,.07,.19,.97) both; }
+        .slash-line { position: absolute; top: 0; left: 0; width: 150vw; height: 20px; background: #ffffff; box-shadow: 0 0 50px #ffffff, 0 0 150px var(--imperial-red), 0 0 200px var(--roman-gold); transform-origin: left center; transform: rotate(25deg) translateX(-100%); border-radius: 50%; }
+        #slash-overlay.active .slash-line { animation: epic-slash 0.8s ease-out forwards; }
+        @keyframes epic-slash { 0% { transform: rotate(25deg) translateX(-100%); opacity: 1; height: 10px;} 30% { transform: rotate(25deg) translateX(-10%); opacity: 1; height: 80px;} 100% { transform: rotate(25deg) translateX(150%); opacity: 0; height: 10px;} }
+        @keyframes epic-shake { 0% { transform: translate(0, 0); filter: brightness(1) invert(0); } 10% { transform: translate(-60px, 60px) rotate(-4deg); filter: brightness(2) invert(0.2); background: rgba(255,0,0,0.1); } 20% { transform: translate(60px, -60px) rotate(4deg); filter: brightness(1.5); } 30% { transform: translate(-30px, 30px) rotate(-2deg); } 40% { transform: translate(30px, -30px) rotate(2deg); } 50% { transform: translate(-15px, 15px) rotate(0deg); background: transparent; } 100% { transform: translate(0, 0); filter: brightness(1) invert(0); } }
+
+        /* === EN-TÊTE & LOGO === */
+        header { background-color: rgba(255,255,255,0.95); padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 20px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; backdrop-filter: blur(10px); border-bottom: 3px solid var(--roman-gold); }
+        .logo-container { text-decoration: none; display: flex; flex-direction: column; }
+        .logo-spqr { font-family: 'Cinzel', serif; font-size: 48px; font-weight: 900; color: var(--imperial-red); line-height: 1; text-shadow: 1px 1px 0px var(--roman-gold); text-decoration: none; }
+        .logo-slogan { font-family: 'Cinzel', serif; font-size: 12px; font-weight: 700; color: var(--text-dark); text-transform: uppercase; letter-spacing: 3px; margin-top: 5px; text-align: center; text-decoration: none; }
+        
+        nav { display: flex; align-items: center; gap: 30px; font-family: 'Cinzel', serif; }
+        nav a { font-weight: 700; color: var(--text-dark); text-decoration: none; font-size: 16px; text-transform: uppercase; transition: color 0.3s; letter-spacing: 1px; }
+        nav a:hover, nav a.active { color: var(--imperial-red); }
+
+        /* BOUTON LÉGION AVEC FEU SACRÉ */
+        .btn-adherer { background-color: var(--imperial-red); color: var(--roman-gold); padding: 12px 25px; border-radius: 4px; font-weight: 900; border: 2px solid var(--roman-gold); transition: all 0.3s; position: relative; overflow: hidden; z-index: 1; }
+        .btn-adherer::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(212,175,55,0.6) 10%, transparent 50%); opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: -1; }
+        .btn-adherer:hover { color: white; border-color: white; box-shadow: 0 0 30px rgba(212,175,55,0.8); transform: scale(1.05); }
+        .btn-adherer:hover::after { opacity: 1; animation: pulse-fire 1.2s infinite alternate ease-in-out; }
+        @keyframes pulse-fire { 0% { transform: scale(0.8); opacity: 0.5; } 100% { transform: scale(1.4); opacity: 1; } }
+
+        /* === HERO SECTION AVEC LES CENDRES === */
+        .hero { position: relative; overflow: hidden; background: linear-gradient(to bottom, rgba(139,0,0,0.8), rgba(20,15,10,0.9)), url('images/hero-droits.jpg') center/cover fixed; color: white; padding: 250px 40px; text-align: center; border-bottom: 5px solid var(--roman-gold); }
+        .hero h1 { font-family: 'Cinzel', serif; margin: 0 0 25px 0; font-size: 80px; font-weight: 900; text-transform: uppercase; letter-spacing: 5px; text-shadow: 0 10px 30px rgba(0,0,0,0.8); position: relative; z-index: 5; }
+        .hero p { font-size: 24px; max-width: 1000px; margin: 0 auto; line-height: 1.8; text-shadow: 0 5px 15px rgba(0,0,0,0.8); position: relative; z-index: 5; }
+        
+        .ember { position: absolute; bottom: -20px; width: 5px; height: 5px; background: #ffcc00; border-radius: 50%; box-shadow: 0 0 10px #ff6600, 0 0 20px #ff0000; animation: float-up linear infinite; opacity: 0; z-index: 2; pointer-events: none; }
+        @keyframes float-up { 0% { transform: translateY(0) translateX(0) scale(1); opacity: 1; } 50% { transform: translateY(-300px) translateX(20px) scale(1.5); opacity: 0.8; } 100% { transform: translateY(-600px) translateX(-20px) scale(0); opacity: 0; } }
+
+        /* === LA BARRE DE RECHERCHE === */
+        .search-container { text-align: center; margin: -45px auto 60px auto; position: relative; z-index: 10; }
+        .search-box { display: inline-flex; background: white; padding: 10px; border-radius: 4px; box-shadow: 0 15px 40px rgba(0,0,0,0.3); width: 100%; max-width: 800px; border: 2px solid var(--roman-gold); }
+        .search-box input { border: none; background: transparent; padding: 20px 30px; font-size: 20px; outline: none; width: 100%; font-family: 'Lora', serif; font-style: italic; color: var(--text-dark); }
+        .search-box button { background: var(--imperial-red); color: var(--roman-gold); border: 2px solid var(--roman-gold); padding: 0 45px; font-family: 'Cinzel', serif; font-weight: 900; font-size: 18px; cursor: pointer; text-transform: uppercase; letter-spacing: 2px; transition: all 0.3s; }
+        .search-box button:hover { background: var(--roman-gold); color: white; }
+
+        /* === CONTENU PRINCIPAL === */
+        .container { max-width: 1200px; margin: 60px auto; padding: 0 20px; }
+        .section-title { font-family: 'Cinzel', serif; color: var(--imperial-red); font-size: 46px; font-weight: 900; text-align: center; margin-bottom: 60px; text-transform: uppercase; }
+        .section-title::before, .section-title::after { content: ' 🌿 '; color: var(--roman-gold); font-size: 35px; vertical-align: middle; }
+
+        /* ANIMATION : ALERTE CLIGNOTANTE */
+        .alert-box { background: white; border-left: 10px solid var(--roman-gold); padding: 40px; border-radius: 4px; margin-bottom: 80px; box-shadow: 0 15px 40px rgba(0,0,0,0.08); border: 1px solid #e5e5e5; position: relative; overflow: hidden; }
+        .alert-box::before { content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 10px; background: var(--roman-gold); animation: pulse-border 2s infinite alternate; }
+        @keyframes pulse-border { 0% { opacity: 0.5; box-shadow: 0 0 5px var(--roman-gold); } 100% { opacity: 1; box-shadow: 0 0 20px var(--roman-gold); } }
+        .alert-box strong { font-family: 'Cinzel', serif; color: var(--imperial-red); font-size: 28px; display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+
+        /* === ANIMATION EXCLUSIVE : LA BALANCE DE LA JUSTICE === */
+        .grid { display: grid; grid-template-columns: 1fr; gap: 60px; margin-bottom: 100px; }
+        .droit-card { background: white; padding: 60px; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); border-top: 8px solid var(--imperial-red); border-bottom: 2px solid var(--roman-gold); transition: all 0.5s ease; position: relative; overflow: hidden; z-index: 1; }
+        
+        /* La balance magique cachée */
+        .droit-card::before {
+            content: '⚖'; position: absolute; right: -20px; top: 50%; transform: translateY(-50%) scale(0.5);
+            font-size: 350px; color: var(--roman-gold); opacity: 0; z-index: -1; 
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); pointer-events: none;
+        }
+        
+        /* L'effet au survol */
+        .droit-card:hover { transform: translateY(-10px) scale(1.02); box-shadow: 0 30px 60px rgba(139,0,0,0.15), 0 0 20px rgba(212,175,55,0.3); border-top-color: var(--roman-gold); }
+        .droit-card:hover::before { opacity: 0.08; transform: translateY(-50%) scale(1); right: 20px; }
+        
+        .droit-card h3 { font-family: 'Cinzel', serif; font-size: 32px; font-weight: 900; margin-bottom: 25px; transition: color 0.3s; }
+        .droit-card:hover h3 { color: var(--roman-gold); }
+        .droit-card p, .droit-card ul { font-size: 20px; line-height: 1.8; text-align: justify; }
+        
+        .jurisprudence-box { background: #faf8f5; border-left: 6px solid var(--imperial-red); padding: 40px; margin-top: 40px; border: 1px solid #e5e5e5; }
+        .jurisprudence-box h4 { font-family: 'Cinzel', serif; color: var(--imperial-red); font-size: 22px; font-weight: 800; margin-bottom: 15px; }
+
+        /* ACCORDÉON */
+        .accordion { background: white; border-radius: 4px; margin-bottom: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid #e5e5e5; transition: transform 0.3s; }
+        .accordion:hover { transform: translateX(10px); border-color: var(--roman-gold); }
+        .acc-btn { width: 100%; text-align: left; background: none; border: none; padding: 30px 40px; font-size: 24px; font-weight: 900; color: var(--imperial-red); cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-family: 'Cinzel', serif; transition: color 0.3s; }
+        .acc-btn:hover { color: var(--roman-gold); }
+        .acc-content { padding: 0 40px; max-height: 0; overflow: hidden; transition: max-height 0.6s ease-out, padding 0.6s ease; font-size: 19px; line-height: 1.9; text-align: justify; }
+        .acc-content.open { max-height: 2000px; padding: 10px 40px 40px 40px; }
+
+        footer { background-color: #1A1816; color: white; text-align: center; padding: 80px 20px; border-top: 5px solid var(--imperial-red); margin-top: 80px; }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); max-width: 1300px; margin: 0 auto; text-align: left; gap: 50px; }
+        .footer-col h4 { font-family: 'Cinzel', serif; color: var(--roman-gold); font-size: 22px; text-transform: uppercase; }
+        .footer-col a { color: #A8A095; text-decoration: none; display: block; margin-bottom: 10px; transition: color 0.3s; }
+        .footer-col a:hover { color: var(--roman-gold); }
+        
+        /* SCROLL REVEAL CORRIGÉ */
+        .reveal { opacity: 0; transform: translateY(60px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        mark { background-color: var(--roman-gold); color: black; font-weight: bold; padding: 2px 6px; border-radius: 2px; }
+    </style>
+</head>
+<body>
+
+    <!-- L'ÉCRAN DE COUP DE GLAIVE CACHÉ -->
+    <div id="slash-overlay"><div class="slash-line"></div></div>
+
+    <!-- BORDURES EN COLONNES LATÉRALES -->
+    <div class="column left"><div class="column-cap-top"></div><div class="column-cap-bottom"></div></div>
+    <div class="column right"><div class="column-cap-top"></div><div class="column-cap-bottom"></div></div>
+    
+    <!-- BARRE DE LECTURE DORÉE -->
+    <div class="progress-container"><div class="progress-bar" id="myBar"></div></div>
+
+    <!-- EN-TÊTE -->
+    <header>
+        <a href="index.html" class="logo-container">
+            <div class="logo-spqr">S.P.Q.R</div>
+            <div class="logo-slogan">Le Sénat et le Peuple de Rome</div>
+        </a>
+        <nav>
+            <a href="index.html">Le Forum</a>
+            <a href="histoire.html">Les Annales</a>
+            <a href="droits.html" class="active">Lex Romana</a>
+            <a href="parametres.html">Machina</a>
+            <a href="legion.html" class="btn-adherer">Rejoindre la Légion</a>
+        </nav>
+    </header>
+
+    <!-- BANNIÈRE ACCUEIL (AVEC LES CENDRES) -->
+    <div class="hero" id="hero-section">
+        <h1>Lex Romana</h1>
+        <p>Le glaive a conquis l'Empire, mais c'est la Loi qui l'a maintenu uni. Plongez dans l'encyclopédie du Droit Romain, le socle absolu du droit civil moderne.</p>
+    </div>
+
+    <!-- MOTEUR DE RECHERCHE INTÉGRÉ -->
+    <div class="search-container">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Chercher un concept de loi (citoyen, esclave, Sénat)...">
+            <button onclick="declencherGlaiveEtChercher()">Décrypter</button>
+        </div>
+    </div>
+
+    <!-- CONTENU MASSIF -->
+    <div class="container" id="contenu">
+        <div class="alert-box reveal">
+            <strong>⚠️ L'Édit des Préteurs : L'évolution de la Justice</strong> 
+            <p>Le droit romain n'a pas été figé dans la pierre. Il a évolué pendant un millénaire grâce aux Préteurs (magistrats) et aux Jurisconsultes. Rome a inventé les concepts de "bonne foi" dans les contrats et de "présomption d'innocence". <em>Nemo censetur ignorare legem</em> (Nul n'est censé ignorer la loi).</p>
+        </div>
+
+        <h2 class="section-title reveal">Le Corpus Iuris Civilis</h2>
+        
+        <div class="grid">
+            <div class="droit-card reveal">
+                <h3>📜 Titre I : Les Statuts des Hommes</h3>
+                <p>À Rome, l'égalité à la naissance n'existe pas. La loi s'applique différemment selon le statut social :</p>
+                <ul>
+                    <li><strong>Le Citoyen Romain (Cives) :</strong> Seul lui a le droit de vote et est protégé contre la torture et la crucifixion.</li>
+                    <li><strong>L'Esclave (Servus) :</strong> Il n'est pas une personne, mais une chose (<em>res</em>) appartenant intégralement à son maître.</li>
+                    <li><strong>L'Affranchi (Libertus) :</strong> Esclave libéré devenant citoyen, gardant des obligations morales envers son ancien patron.</li>
+                </ul>
+            </div>
+
+            <div class="droit-card reveal">
+                <h3>⚖️ Titre II : La Patria Potestas</h3>
+                <p>La famille (<em>familia</em>) repose sur la soumission absolue à une autorité juridique : le <strong>Paterfamilias</strong>. Il s'agit du plus vieil ancêtre mâle de la lignée. Il détient l'autorité absolue sur ses descendants, ses belles-filles et ses esclaves. Historiquement, cette puissance incluait le droit de vie ou de mort sur ses propres enfants.</p>
+            </div>
+
+            <div class="droit-card reveal">
+                <h3>🏺 Titre III : Contrats et Propriété</h3>
+                <p>Pour faire fonctionner le commerce à l'échelle de la Méditerranée, les Romains ont créé un droit des affaires d'une ingéniosité redoutable :</p>
+                <ul>
+                    <li><strong>La Propriété :</strong> Divisée mathématiquement en Usus (utiliser), Fructus (tirer un revenu), et Abusus (détruire/vendre).</li>
+                    <li><strong>La Bonne Foi (Bona Fides) :</strong> Le juge évalue si les parties ont agi avec loyauté. Tromper son partenaire ou cacher un vice annule immédiatement le contrat.</li>
+                </ul>
+                <div class="jurisprudence-box">
+                    <h4>Le Digeste de Justinien (533 ap. J.-C.)</h4>
+                    <p>L'empereur byzantin Justinien ordonne la compilation de toute la jurisprudence antique en un seul volume. Redécouvert au Moyen Âge, ce texte colossal servira de matrice absolue au Code Civil de Napoléon en 1804.</p>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title reveal" style="margin-top: 100px;">Lexique du Jurisconsulte</h2>
+        
+        <div class="accordion-container reveal">
+            <div class="accordion">
+                <button class="acc-btn">Habeas Corpus (Concept précurseur)</button>
+                <div class="acc-content">La <em>Provocatio ad populum</em>. Un citoyen romain condamné à mort ou à la flagellation par un magistrat de province avait le droit absolu de faire appel au peuple ou à l'Empereur, suspendant immédiatement la sentence. C'est grâce à ce droit civique que l'apôtre Paul exigera d'être jugé directement par César à Rome.</div>
+            </div>
+            <div class="accordion">
+                <button class="acc-btn">Damnatio Memoriae</button>
+                <div class="acc-content">La "damnation de la mémoire". C'est un décret de disgrâce posthume d'une brutalité totale, voté solennellement par le Sénat contre un empereur jugé tyrannique (comme Néron ou Caligula). L'objectif est de l'effacer de l'Histoire : son nom est martelé sur les arches, ses statues sont décapitées.</div>
+            </div>
+            <div class="accordion">
+                <button class="acc-btn">Cursus Honorum</button>
+                <div class="acc-content">La "Carrière des Honneurs". Sous la République, c'est le parcours politique et militaire strictement codifié que devait suivre un noble ambitieux (Questeur, Édile, Préteur, et enfin Consul). La loi imposait des âges minimums pour empêcher un général trop jeune et riche de s'emparer du pouvoir d'un seul coup.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOUTON RETOUR HAUT -->
+    <button class="back-to-top" id="btnTop" onclick="scrollToTop()">↑</button>
+
+    <!-- PIED DE PAGE -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>Héritage Juridique</h4>
+                <p>Le droit civil, les contrats, le droit de la défense... L'ordre public de nos sociétés modernes repose toujours sur les principes de bronze forgés par Rome.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Navigation Impériale</h4>
+                <a href="index.html">Le Forum</a>
+                <a href="histoire.html">Les Annales</a>
+                <a href="droits.html">Lex Romana</a>
+                <a href="parametres.html">Machina</a>
+            </div>
+            <div class="footer-col">
+                <h4>Prétoire</h4>
+                <p>Siège de la Cour : Basilique Julia, Forum Romain.<br>Code de Saisine : LEX-ROMANA</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS POUR LES ANIMATIONS ET FONCTIONNALITÉS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            creerCendres(); // Lancer les cendres sur la bannière
+
+            // MOTEUR D'ANIMATION AU DÉFILEMENT (FLUIDE ET SANS BUG)
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => { 
+                    if (entry.isIntersecting) { 
+                        entry.target.classList.add('visible'); 
+                        observer.unobserve(entry.target); 
+                    } 
+                });
+            }, { rootMargin: "0px 0px -50px 0px", threshold: 0.1 });
+            
+            document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+            // SÉCURITÉ : Forcer l'affichage si le navigateur bloque l'animation
+            setTimeout(() => { document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible')); }, 1000);
+
+            // GESTION DE L'ACCORDÉON MAGIQUE
+            const accBtns = document.querySelectorAll('.acc-btn');
+            accBtns.forEach(btn => { 
+                btn.addEventListener('click', function() { 
+                    this.nextElementSibling.classList.toggle('open'); 
+                }); 
+            });
+
+            // GESTION DE LA BARRE DE RECHERCHE
+            let input = document.getElementById('searchInput');
+            if (input) {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') declencherGlaiveEtChercher();
+                });
+            }
+
+            // Surlignage automatique si on vient d'une recherche externe
+            let params = new URLSearchParams(window.location.search);
+            if (params.get('search')) {
+                input.value = params.get('search');
+                setTimeout(() => { doSearch(params.get('search')); }, 200);
+            }
+        });
+
+        // ==============================================
+        // FONCTIONS ANNEXES (Progression, Cendres, etc.)
+        // ==============================================
+
+        window.onscroll = function() {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById("myBar").style.width = (winScroll / height) * 100 + "%";
+            
+            let btnTop = document.getElementById("btnTop");
+            if (winScroll > 500) { btnTop.classList.add("show"); } else { btnTop.classList.remove("show"); }
+        };
+
+        function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+        function creerCendres() {
+            const hero = document.getElementById('hero-section');
+            if (!hero) return;
+            for (let i = 0; i < 40; i++) {
+                let ember = document.createElement('div');
+                ember.className = 'ember';
+                ember.style.left = Math.random() * 100 + 'vw';
+                ember.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                ember.style.animationDelay = (Math.random() * 5) + 's';
+                hero.appendChild(ember);
+            }
+        }
+
+        // ==============================================
+        // MOTEUR DE RECHERCHE IMPÉRIAL & COUP DE GLAIVE
+        // ==============================================
+
+        function declencherGlaiveEtChercher() {
+            let saisie = document.getElementById('searchInput').value.trim().toLowerCase();
+            if (!saisie) return;
+
+            // Déclenche l'effet visuel du glaive (version ultra violente)
+            const slash = document.getElementById('slash-overlay');
+            if (slash) {
+                slash.classList.add('active');
+                setTimeout(() => { slash.classList.remove('active'); }, 900);
+            }
+
+            // Lance la recherche juste après l'impact
+            setTimeout(() => { rechercherGlobale(saisie); }, 600);
+        }
+
+        function rechercherGlobale(saisie) {
+            const pages = {
+                "index": ["légion", "architecture", "sénat"],
+                "histoire": ["césar", "auguste", "chronologie", "bataille", "guerre", "chute", "fondation", "empereur", "république"],
+                "parametres": ["sombre", "nuit", "visibilité", "paramètre", "machina", "thème"]
+            };
+
+            for (let page in pages) {
+                if (pages[page].some(mot => saisie.includes(mot))) {
+                    window.location.href = page + ".html?search=" + encodeURIComponent(saisie);
+                    return;
+                }
+            }
+            doSearch(saisie);
+        }
+
+        function doSearch(mot) {
+            let targetDiv = document.getElementById('contenu');
+            if(!targetDiv) return;
+
+            let texteHtml = targetDiv.innerHTML.replace(/<mark>/gi, "").replace(/<\/mark>/gi, "");
+            let expr = new RegExp("(?![^<]+>)((" + mot + "))", "gi");
+
+            if (expr.test(texteHtml)) {
+                targetDiv.innerHTML = texteHtml.replace(expr, "<mark>$1</mark>");
+                
+                // Si la réponse est dans un accordéon fermé, on l'ouvre automatiquement
+                document.querySelectorAll('mark').forEach(m => {
+                    let parentAcc = m.closest('.acc-content');
+                    if (parentAcc && !parentAcc.classList.contains('open')) { 
+                        parentAcc.classList.add('open'); 
+                    }
+                });
+
+                let elt = document.querySelector('mark');
+                if(elt) { elt.scrollIntoView({ behavior: "smooth", block: "center" }); }
+            } else {
+                alert("Le terme '" + mot + "' est introuvable dans nos registres juridiques.");
+            }
+        }
+    </script>
+</body>
+</html>
